@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Reporte de Notas Estudiantiles</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #dacbd4, #f5f1f3);
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+            background: rgb(255, 255, 255);
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+        }
+
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 30px;
+        }
+
+        h2 {
+            color: #34495e;
+            margin-top: 20px;
+        }
+
+        .form-section {
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            margin-top: 5px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .btn-add {
+            background-color: #8397a4;
+            color: rgb(0, 0, 0);
+        }
+
+        .btn-add:hover {
+            background-color: #c7eef5;
+        }
+
+        .btn-delete {
+            background-color: #ddb6b3;
+            color: white;
+            padding: 6px 10px;
+        }
+
+        .btn-delete:hover {
+            background-color: #544886;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+
+        table, th, td {
+            border: 1px solid #9791c0;
+        }
+
+        th {
+            background-color: #d4cab4;
+            color: rgb(0, 0, 0);
+        }
+
+        th, td {
+            padding: 10px;
+            text-align: center;
+        }
+
+        .stats {
+            background-color: #dbf9ec;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 6px solid #ddf3e9;
+        }
+
+        .stats p {
+            margin: 6px 0;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <h1> Reporte de Notas Estudiantiles</h1>
+
+    <!-- Formulario -->
+    <div class="form-section">
+        <h2>Ingresar Nueva Nota</h2>
+
+        <div class="form-group">
+            <label>Nombre del Estudiante:</label>
+            <input type="text" id="student" placeholder="Ingrese el nombre">
+        </div>
+
+        <div class="form-group">
+            <label>Nota (0 - 100):</label>
+            <input type="number" id="grade" min="0" max="100" placeholder="Ingrese la nota">
+        </div>
+
+        <button class="btn-add" onclick="addStudent()">Agregar</button>
+    </div>
+
+    <!-- Tabla -->
+    <h2>Listado de Estudiantes</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Estudiante</th>
+                <th>Nota</th>
+                <th>Acción</th>
+            </tr>
+        </thead>
+        <tbody id="tableBody">
+        </tbody>
+    </table>
+
+    <!-- Estadísticas -->
+    <div class="stats">
+        <h2>Estadísticas</h2>
+        <p>Promedio: <span id="average">0</span></p>
+        <p>Total aprobados: <span id="approved">0</span></p>
+        <p>Total reprobados: <span id="failed">0</span></p>
+        <p>Mejor nota: <span id="highest">0</span></p>
+        <p>Porcentaje de aprobación: <span id="percentage">0%</span></p>
+    </div>
+
+</div>
+
+<script>
+    let students = [];
+
+    function addStudent() {
+        const name = document.getElementById("student").value.trim();
+        const grade = parseFloat(document.getElementById("grade").value);
+
+        if (name === "" || isNaN(grade) || grade < 0 || grade > 100) {
+            alert("Ingrese datos válidos.");
+            return;
+        }
+
+        students.push({ name, grade });
+
+        document.getElementById("student").value = "";
+        document.getElementById("grade").value = "";
+
+        updateTable();
+        calculateStats();
+    }
+
+    function deleteStudent(index) {
+        students.splice(index, 1);
+        updateTable();
+        calculateStats();
+    }
+
+    function updateTable() {
+        const tableBody = document.getElementById("tableBody");
+        tableBody.innerHTML = "";
+
+        students.forEach((student, index) => {
+            tableBody.innerHTML += `
+                <tr>
+                    <td>${index + 1}</td>
+                    <td>${student.name}</td>
+                    <td>${student.grade}</td>
+                    <td>
+                        <button class="btn-delete" onclick="deleteStudent(${index})">
+                            Eliminar
+                        </button>
+                    </td>
+                </tr>
+            `;
+        });
+    }
+
+    function calculateStats() {
+        const total = students.length;
+
+        if (total === 0) {
+            document.getElementById("average").textContent = 0;
+            document.getElementById("approved").textContent = 0;
+            document.getElementById("failed").textContent = 0;
+            document.getElementById("highest").textContent = 0;
+            document.getElementById("percentage").textContent = "0%";
+            return;
+        }
+
+        const sum = students.reduce((acc, s) => acc + s.grade, 0);
+        const average = (sum / total).toFixed(2);
+        const approved = students.filter(s => s.grade >= 60).length;
+        const failed = total - approved;
+        const highest = Math.max(...students.map(s => s.grade));
+        const percentage = ((approved / total) * 100).toFixed(2);
+
+        document.getElementById("average").textContent = average;
+        document.getElementById("approved").textContent = approved;
+        document.getElementById("failed").textContent = failed;
+        document.getElementById("highest").textContent = highest;
+        document.getElementById("percentage").textContent = percentage + "%";
+    }
+</script>
+
+</body>
+</html>
